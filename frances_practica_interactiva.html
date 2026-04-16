@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratique Française – Tourisme & La Ville</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f1a;
+    --surface: #151828;
+    --card: #1c2035;
+    --border: #2a3050;
+    --accent: #e8b44e;
+    --accent2: #5b8dee;
+    --green: #3dd68c;
+    --red: #f05365;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #1a1030 0%, #0d1a2e 60%, #0a1520 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% -20%, rgba(232,180,78,.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 5vw, 2.6rem);
+    color: var(--accent);
+    letter-spacing: -.02em;
+    position: relative;
+  }
+  header p { color: var(--muted); font-size: .9rem; margin-top: 6px; position: relative; }
+
+  /* ── SCOREBOARD ── */
+  .scoreboard {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    padding: 18px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .stat-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: .82rem;
+    font-weight: 600;
+    display: flex; align-items: center; gap: 7px;
+    transition: border-color .2s;
+  }
+  .stat-pill .val { font-size: 1.15rem; color: var(--accent); }
+  .stat-pill.correct .val { color: var(--green); }
+  .stat-pill.wrong .val { color: var(--red); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 0;
+    padding: 20px 16px 0;
+    max-width: 860px; margin: 0 auto;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px 10px 0 0;
+    transition: all .2s;
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .tab-btn:first-child { margin-right: -1px; }
+  .tab-btn.active {
+    background: var(--card);
+    color: var(--accent);
+    border-color: var(--border);
+    border-bottom-color: var(--card);
+  }
+  .tab-btn:hover:not(.active) { color: var(--text); background: #1a1e30; }
+
+  /* ── MAIN CONTAINER ── */
+  .main {
+    max-width: 860px; margin: 0 auto;
+    padding: 0 16px 40px;
+  }
+
+  .section-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 28px 20px;
+    animation: fadeIn .3s ease;
+  }
+  .section-panel.active { display: block; }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--accent);
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── EXERCISE CARD ── */
+  .ex-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .ex-card.answered { border-color: var(--border); }
+  .ex-card.correct-card { border-left: 3px solid var(--green); }
+  .ex-card.wrong-card { border-left: 3px solid var(--red); }
+
+  .ex-num {
+    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; color: var(--muted); margin-bottom: 8px;
+  }
+  .ex-question {
+    font-size: .98rem; font-weight: 500; color: var(--text);
+    margin-bottom: 14px; line-height: 1.5;
+  }
+  .ex-question em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+  /* ── MCQ / TRUE-FALSE OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    cursor: pointer;
+    text-align: left;
+    transition: all .18s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--accent2); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.selected-correct { background: rgba(61,214,140,.12); border-color: var(--green); color: var(--green); }
+  .opt-btn.selected-wrong { background: rgba(240,83,101,.12); border-color: var(--red); color: var(--red); }
+  .opt-btn.reveal-correct { background: rgba(61,214,140,.08); border-color: var(--green); color: var(--green); }
+
+  /* ── FILL-IN ── */
+  .fill-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fill-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem;
+    flex: 1; min-width: 140px;
+    outline: none;
+    transition: border-color .18s;
+  }
+  .fill-input:focus { border-color: var(--accent2); }
+  .fill-input.correct-input { border-color: var(--green); background: rgba(61,214,140,.07); color: var(--green); }
+  .fill-input.wrong-input { border-color: var(--red); background: rgba(240,83,101,.07); color: var(--red); }
+  .fill-input:disabled { opacity: .85; }
+
+  /* ── CHECK BUTTON ── */
+  .check-btn {
+    background: var(--accent2);
+    border: none; border-radius: 8px;
+    color: #fff; font-family: 'DM Sans', sans-serif;
+    font-size: .85rem; font-weight: 700;
+    padding: 9px 18px; cursor: pointer;
+    transition: opacity .18s, transform .12s;
+    white-space: nowrap;
+  }
+  .check-btn:hover { opacity: .88; transform: translateY(-1px); }
+  .check-btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: .88rem;
+    font-weight: 500;
+    display: none;
+    line-height: 1.5;
+    animation: feedIn .25s ease;
+  }
+  @keyframes feedIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+  .feedback.show { display: block; }
+  .feedback.fb-correct { background: rgba(61,214,140,.1); color: var(--green); border: 1px solid rgba(61,214,140,.25); }
+  .feedback.fb-wrong { background: rgba(240,83,101,.1); color: var(--red); border: 1px solid rgba(240,83,101,.25); }
+
+  /* ── RESULTS PANEL ── */
+  #results-panel {
+    display: none;
+    max-width: 860px; margin: 24px auto;
+    padding: 0 16px;
+  }
+  #results-panel.show { display: block; animation: fadeIn .4s ease; }
+  .results-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 22px;
+    text-align: center;
+  }
+  .results-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .big-score {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; font-weight: 900;
+    line-height: 1; margin: 18px 0 4px;
+  }
+  .score-label { color: var(--muted); font-size: .88rem; margin-bottom: 22px; }
+  .areas-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; text-align: left; margin: 18px 0;
+  }
+  .area-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .area-box h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+  .area-tag {
+    display: inline-block;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: .78rem; font-weight: 600;
+    margin: 3px 3px 3px 0;
+  }
+  .tag-good { background: rgba(61,214,140,.15); color: var(--green); }
+  .tag-improve { background: rgba(240,83,101,.15); color: var(--red); }
+  .restart-btn {
+    background: var(--accent);
+    color: #0d0f1a;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700; font-size: 1rem;
+    border: none; border-radius: 10px;
+    padding: 14px 36px; cursor: pointer;
+    margin-top: 8px;
+    transition: opacity .18s, transform .12s;
+  }
+  .restart-btn:hover { opacity: .88; transform: translateY(-2px); }
+
+  /* ── FINISH BTN ── */
+  .finish-bar {
+    max-width: 860px; margin: 16px auto 0;
+    padding: 0 16px; text-align: center;
+  }
+  .finish-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, #d4922a 100%);
+    color: #0d0f1a; font-family: 'DM Sans', sans-serif;
+    font-weight: 800; font-size: 1rem;
+    border: none; border-radius: 10px;
+    padding: 15px 44px; cursor: pointer;
+    transition: opacity .18s, transform .12s;
+    box-shadow: 0 4px 20px rgba(232,180,78,.25);
+  }
+  .finish-btn:hover { opacity: .9; transform: translateY(-2px); }
+
+  /* Progress bar */
+  .prog-bar-wrap {
+    background: var(--surface); border-radius: 4px;
+    height: 6px; margin: 18px 0 4px; overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .prog-label { font-size: .78rem; color: var(--muted); text-align: right; }
+
+  @media(max-width:520px) {
+    .areas-grid { grid-template-columns: 1fr; }
+    .tabs { flex-direction: column; }
+    .tab-btn { border-radius: 6px 6px 0 0; border-bottom: 1px solid var(--border); margin: 0; }
+    .tab-btn.active { border-bottom-color: var(--card); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗺️ Pratique Française</h1>
+  <p>Tourisme &amp; La Ville · 50 exercices interactifs</p>
+</header>
+
+<div class="scoreboard">
+  <div class="stat-pill"><span>Score</span><span class="val" id="sc-total">0 / 50</span></div>
+  <div class="stat-pill correct"><span>✔ Correctes</span><span class="val" id="sc-correct">0</span></div>
+  <div class="stat-pill wrong"><span>✘ Erreurs</span><span class="val" id="sc-wrong">0</span></div>
+  <div class="stat-pill"><span>% Réussite</span><span class="val" id="sc-pct">—</span></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('t1',this)">🏖 Thème 1 · Tourisme</button>
+  <button class="tab-btn" onclick="switchTab('t2',this)">🏙 Thème 2 · La Ville</button>
+</div>
+
+<div class="main">
+
+  <!-- ══════════════ THEME 1 ══════════════ -->
+  <div class="section-panel active" id="t1">
+    <div class="section-title">Thème 1 – Découvrir des sites touristiques (30 exercices)</div>
+    <div id="ex-container-t1"></div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-t1" style="width:0%"></div></div>
+    <div class="prog-label" id="prog-label-t1">0 / 30 répondus</div>
+  </div>
+
+  <!-- ══════════════ THEME 2 ══════════════ -->
+  <div class="section-panel" id="t2">
+    <div class="section-title">Thème 2 – Se situer dans l'espace (20 exercices)</div>
+    <div id="ex-container-t2"></div>
+    <div class="prog-bar-wrap"><div class="prog-bar-fill" id="prog-t2" style="width:0%"></div></div>
+    <div class="prog-label" id="prog-label-t2">0 / 20 répondus</div>
+  </div>
+
+</div><!-- end main -->
+
+<div class="finish-bar">
+  <button class="finish-btn" onclick="showResults()">🏆 Voir mes résultats</button>
+</div>
+
+<!-- RESULTS -->
+<div id="results-panel">
+  <div class="results-card">
+    <h2>Tes résultats</h2>
+    <div class="big-score" id="res-score"></div>
+    <div class="score-label" id="res-label"></div>
+    <div class="areas-grid">
+      <div class="area-box">
+        <h4>✅ Points forts</h4>
+        <div id="res-good"></div>
+      </div>
+      <div class="area-box">
+        <h4>📚 À améliorer</h4>
+        <div id="res-improve"></div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartAll()">🔄 Recommencer</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────
+const theme1 = [
+  // ── VRAIS/FAUX (comprehension tourisme) ──
+  { id:1, type:'tf', topic:'Compréhension tourisme',
+    q:'Le tourisme de masse peut causer des dommages à l\'environnement. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Correct ! Le tourisme de masse peut effectivement nuire à l\'environnement.',
+    fb_err:'Non. Le tourisme non durable entraîne des impacts négatifs sur la nature.' },
+
+  { id:2, type:'tf', topic:'Compréhension tourisme',
+    q:'Paris est la ville la plus visitée au monde selon de nombreux classements. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Bravo ! Paris est régulièrement en tête des destinations mondiales.',
+    fb_err:'Incorrect. Paris est en effet l\'une des villes les plus visitées au monde.' },
+
+  { id:3, type:'tf', topic:'Compréhension tourisme',
+    q:'Un voyage organisé est toujours moins cher qu\'un voyage indépendant. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:1,
+    fb_ok:'Exactement ! Cela dépend de nombreux facteurs.',
+    fb_err:'Pas tout à fait. Un voyage indépendant peut être aussi économique.' },
+
+  { id:4, type:'tf', topic:'Compréhension tourisme',
+    q:'Un passeport est nécessaire pour voyager entre pays de l\'Union Européenne. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:1,
+    fb_ok:'Correct ! Dans l\'espace Schengen, la carte d\'identité suffit.',
+    fb_err:'Incorrect. Dans l\'espace Schengen, une carte d\'identité suffit souvent.' },
+
+  { id:5, type:'tf', topic:'Compréhension tourisme',
+    q:'L\'écotourisme vise à respecter l\'environnement naturel. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Parfait ! L\'écotourisme est une forme de tourisme durable.',
+    fb_err:'Si. L\'écotourisme respecte et valorise les écosystèmes naturels.' },
+
+  // ── PASSÉ RÉCENT ──
+  { id:6, type:'mcq', topic:'Passé récent',
+    q:'Choisissez la bonne forme au passé récent : "Elle ___ de rentrer de vacances."',
+    options:['vient de rentrer','est rentré','a rentré','rentrait'], correct:0,
+    fb_ok:'Parfait ! "Venir de + infinitif" exprime le passé récent.',
+    fb_err:'Incorrect. Le passé récent se forme avec "venir de + infinitif" → "vient de rentrer".' },
+
+  { id:7, type:'mcq', topic:'Passé récent',
+    q:'Passé récent : "Nous ___ d\'arriver à l\'hôtel."',
+    options:['venons d\'arriver','sommes arrivés','arrivions','avons arrivé'], correct:0,
+    fb_ok:'Excellent ! "Venons d\'arriver" est correct.',
+    fb_err:'Non. La bonne forme est "venons d\'arriver".' },
+
+  { id:8, type:'fill', topic:'Passé récent',
+    q:'Complétez avec le passé récent : "Ils ___ de visiter le musée." (venir)',
+    correct:'viennent de visiter',
+    fb_ok:'Bravo ! "Viennent de visiter" est la bonne réponse.',
+    fb_err:'La bonne réponse est : "viennent de visiter".' },
+
+  { id:9, type:'fill', topic:'Passé récent',
+    q:'Passé récent : "Je ___ de réserver l\'hôtel." (venir)',
+    correct:'viens de réserver',
+    fb_ok:'Correct ! "Viens de réserver".',
+    fb_err:'La réponse correcte est : "viens de réserver".' },
+
+  { id:10, type:'mcq', topic:'Passé récent',
+    q:'Quelle phrase est au passé récent ?',
+    options:['Il venait de partir.','Il vient de partir.','Il est parti.','Il partait.'], correct:1,
+    fb_ok:'Bien ! "Vient de partir" = passé récent immédiat.',
+    fb_err:'Non. "Vient de partir" est la forme correcte du passé récent.' },
+
+  { id:11, type:'fill', topic:'Passé récent',
+    q:'Transformez au passé récent : "Tu as réservé le billet." → "Tu ___ de réserver le billet."',
+    correct:'viens',
+    fb_ok:'Parfait ! "Tu viens de réserver le billet."',
+    fb_err:'La bonne réponse est : "viens".' },
+
+  { id:12, type:'mcq', topic:'Passé récent',
+    q:'"Vous ___ de visiter la Tour Eiffel ?" – forme correcte :',
+    options:['venez de visiter','êtes visité','avez visité','visitiez'], correct:0,
+    fb_ok:'Bravo ! "Venez de visiter" est le passé récent.',
+    fb_err:'Non. La bonne forme est "venez de visiter".' },
+
+  // ── VOCABULAIRE TOURISME ──
+  { id:13, type:'mcq', topic:'Vocabulaire tourisme',
+    q:'Quel mot correspond à un lieu où les touristes dorment ?',
+    options:['l\'aéroport','l\'hôtel','la plage','le musée'], correct:1,
+    fb_ok:'Correct ! Un hôtel est un établissement d\'hébergement.',
+    fb_err:'Non. L\'hôtel est le lieu d\'hébergement pour les touristes.' },
+
+  { id:14, type:'fill', topic:'Vocabulaire tourisme',
+    q:'Complétez : "Pour voyager en avion, on va à l\'___."',
+    correct:'aéroport',
+    fb_ok:'Parfait ! L\'aéroport est le point de départ des vols.',
+    fb_err:'La bonne réponse est : aéroport.' },
+
+  { id:15, type:'mcq', topic:'Vocabulaire tourisme',
+    q:'Comment dit-on "suitcase" en français ?',
+    options:['le sac à dos','la valise','le billet','l\'itinéraire'], correct:1,
+    fb_ok:'Excellent ! Une valise est le bagage principal du voyageur.',
+    fb_err:'Non. "Suitcase" se dit "la valise" en français.' },
+
+  { id:16, type:'tf', topic:'Vocabulaire tourisme',
+    q:'"Un guide touristique" est une personne qui accompagne les visiteurs. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Exact ! Un guide touristique accompagne et explique les sites.',
+    fb_err:'Si ! Un guide touristique est bien cette personne.' },
+
+  { id:17, type:'fill', topic:'Vocabulaire tourisme',
+    q:'Synonyme de "vacances" (un mot) : "___ annuelles"',
+    correct:'congés',
+    fb_ok:'Bien ! "Congés annuelles" est correct.',
+    fb_err:'La réponse attendue est : congés.' },
+
+  { id:18, type:'mcq', topic:'Vocabulaire tourisme',
+    q:'Quel est le synonyme de "destination" dans le contexte du voyage ?',
+    options:['la carte','le trajet','le lieu de vacances','la météo'], correct:2,
+    fb_ok:'Parfait ! "Lieu de vacances" est un bon synonyme de destination.',
+    fb_err:'Non. Une destination est le lieu de vacances choisi.' },
+
+  // ── COMPRÉHENSION QUESTIONS TOURISME ──
+  { id:19, type:'mcq', topic:'Questions sur le tourisme',
+    q:'Quelle question pose-t-on pour savoir où quelqu\'un part en vacances ?',
+    options:['Quand partez-vous ?','Où allez-vous en vacances ?','Combien coûte le billet ?','Comment voyagez-vous ?'], correct:1,
+    fb_ok:'Excellent ! "Où allez-vous ?" demande la destination.',
+    fb_err:'Non. Pour demander la destination, on dit "Où allez-vous en vacances ?"' },
+
+  { id:20, type:'mcq', topic:'Questions sur le tourisme',
+    q:'Pour demander la durée d\'un séjour, on dit :',
+    options:['Où partez-vous ?','Combien de temps restez-vous ?','Avec qui voyagez-vous ?','Pourquoi choisissez-vous cet hôtel ?'], correct:1,
+    fb_ok:'Correct ! "Combien de temps" demande la durée.',
+    fb_err:'Non. Pour la durée on demande "Combien de temps restez-vous ?"' },
+
+  { id:21, type:'fill', topic:'Questions sur le tourisme',
+    q:'Question pour savoir le moyen de transport : "___ voyagez-vous ?" (Comment / Pourquoi / Où)',
+    correct:'Comment',
+    fb_ok:'Parfait ! "Comment voyagez-vous ?" demande le mode de transport.',
+    fb_err:'La bonne réponse est : Comment.' },
+
+  { id:22, type:'mcq', topic:'Questions sur le tourisme',
+    q:'On veut savoir le prix d\'un billet d\'avion. On demande :',
+    options:['Quel est votre passeport ?','Combien coûte le billet ?','Quand part l\'avion ?','Avec qui partez-vous ?'], correct:1,
+    fb_ok:'Bravo ! "Combien coûte ?" sert à demander le prix.',
+    fb_err:'Non. Pour le prix on demande "Combien coûte le billet ?"' },
+
+  { id:23, type:'tf', topic:'Questions sur le tourisme',
+    q:'"Avez-vous réservé un hôtel ?" est une question de politesse en voyage. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Correct ! C\'est une question courante lors d\'un séjour.',
+    fb_err:'Si, c\'est bien une question de politesse courante.' },
+
+  { id:24, type:'fill', topic:'Questions sur le tourisme',
+    q:'Complétez : "D\'où ___ -vous ?" pour demander le lieu d\'origine.',
+    correct:'venez',
+    fb_ok:'Exact ! "D\'où venez-vous ?" demande la nationalité ou origine.',
+    fb_err:'La bonne réponse est : venez.' },
+
+  // ── PASSÉ RÉCENT – CONTEXTE VOYAGE ──
+  { id:25, type:'fill', topic:'Passé récent',
+    q:'"Le touriste ___ de prendre sa photo." (venir – il)',
+    correct:'vient de prendre',
+    fb_ok:'Parfait ! "Vient de prendre" – passé récent.',
+    fb_err:'La réponse est : "vient de prendre".' },
+
+  { id:26, type:'mcq', topic:'Passé récent',
+    q:'Phrase correcte au passé récent ?',
+    options:['Elle vient d\'acheter son billet.','Elle viens d\'acheter son billet.','Elle venait d\'acheter.','Elle a venu acheter.'], correct:0,
+    fb_ok:'Excellent ! "Vient d\'acheter" est correct.',
+    fb_err:'Non. La forme correcte est "Elle vient d\'acheter son billet."' },
+
+  { id:27, type:'tf', topic:'Passé récent',
+    q:'On peut utiliser le passé récent pour parler d\'une action terminée il y a deux ans. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:1,
+    fb_ok:'Correct ! Le passé récent exprime une action très récente, pas de deux ans.',
+    fb_err:'Non. Le passé récent exprime une action qui vient juste de se terminer.' },
+
+  { id:28, type:'fill', topic:'Passé récent',
+    q:'"Nous ___ d\'acheter les souvenirs." (venir)',
+    correct:'venons d\'acheter',
+    fb_ok:'Bravo ! "Venons d\'acheter" est correct.',
+    fb_err:'La bonne réponse est : "venons d\'acheter".' },
+
+  { id:29, type:'mcq', topic:'Compréhension tourisme',
+    q:'Quel document est obligatoire pour voyager à l\'étranger hors Schengen ?',
+    options:['Le permis de conduire','La carte bancaire','Le passeport','La carte de fidélité'], correct:2,
+    fb_ok:'Exact ! Le passeport est indispensable pour voyager hors de l\'espace Schengen.',
+    fb_err:'Non. Le passeport est le document obligatoire hors de l\'espace Schengen.' },
+
+  { id:30, type:'mcq', topic:'Vocabulaire tourisme',
+    q:'La personne qui vérifie les billets dans un train s\'appelle :',
+    options:['le pilote','le contrôleur','le guide','le réceptionniste'], correct:1,
+    fb_ok:'Parfait ! Le contrôleur vérifie les titres de transport.',
+    fb_err:'Non. C\'est le contrôleur qui vérifie les billets dans un train.' },
+];
+
+const theme2 = [
+  // ── LEXIQUE DE LA VILLE ──
+  { id:31, type:'mcq', topic:'Lexique de la ville',
+    q:'Quel est le lieu où on peut emprunter des livres gratuitement ?',
+    options:['la mairie','la bibliothèque','l\'hôtel de ville','le marché'], correct:1,
+    fb_ok:'Parfait ! La bibliothèque permet d\'emprunter des livres.',
+    fb_err:'Non. C\'est la bibliothèque où l\'on emprunte des livres.' },
+
+  { id:32, type:'fill', topic:'Lexique de la ville',
+    q:'Le lieu où on achète des médicaments s\'appelle la ___.',
+    correct:'pharmacie',
+    fb_ok:'Excellent ! La pharmacie vend des médicaments.',
+    fb_err:'La bonne réponse est : pharmacie.' },
+
+  { id:33, type:'mcq', topic:'Lexique de la ville',
+    q:'Où achète-t-on du pain en France ?',
+    options:['à la boucherie','à la boulangerie','à l\'épicerie','au supermarché'], correct:1,
+    fb_ok:'Bravo ! La boulangerie vend du pain et des viennoiseries.',
+    fb_err:'Non. C\'est la boulangerie qui vend du pain.' },
+
+  { id:34, type:'tf', topic:'Lexique de la ville',
+    q:'Un carrefour est un endroit où plusieurs rues se croisent. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Correct ! Un carrefour est bien une intersection.',
+    fb_err:'Si ! Un carrefour est une intersection de rues.' },
+
+  { id:35, type:'fill', topic:'Lexique de la ville',
+    q:'Un lieu pour prendre le métro ou le bus s\'appelle une ___.',
+    correct:'station',
+    fb_ok:'Exactement ! Une station de métro / bus.',
+    fb_err:'La bonne réponse est : station.' },
+
+  { id:36, type:'mcq', topic:'Lexique de la ville',
+    q:'Quel mot désigne l\'endroit où les gens traversent la rue en sécurité ?',
+    options:['le trottoir','le passage piéton','le carrefour','la rue'], correct:1,
+    fb_ok:'Bien ! Le passage piéton est réservé aux piétons.',
+    fb_err:'Non. Le passage piéton est le bon terme.' },
+
+  { id:37, type:'fill', topic:'Lexique de la ville',
+    q:'L\'endroit où l\'on soigne les malades : l\'___.',
+    correct:'hôpital',
+    fb_ok:'Parfait ! L\'hôpital soigne les patients.',
+    fb_err:'La réponse correcte est : hôpital.' },
+
+  { id:38, type:'mcq', topic:'Lexique de la ville',
+    q:'"La mairie" est le bâtiment officiel de :',
+    options:['la police','la commune / ville','l\'école','la poste'], correct:1,
+    fb_ok:'Excellent ! La mairie est l\'administration de la commune.',
+    fb_err:'Non. La mairie est l\'administration communale.' },
+
+  // ── PRÉPOSITIONS DE LIEU ──
+  { id:39, type:'mcq', topic:'Prépositions de lieu',
+    q:'"La pharmacie est ___ l\'hôpital." (juste à côté)',
+    options:['derrière','devant','à côté de','en face de'], correct:2,
+    fb_ok:'Bien ! "À côté de" indique la proximité.',
+    fb_err:'Non. "À côté de" exprime la proximité latérale.' },
+
+  { id:40, type:'fill', topic:'Prépositions de lieu',
+    q:'"Le café est ___ la boulangerie et la pharmacie." (between)',
+    correct:'entre',
+    fb_ok:'Parfait ! "Entre" indique une position centrale.',
+    fb_err:'La bonne réponse est : entre.' },
+
+  { id:41, type:'mcq', topic:'Prépositions de lieu',
+    q:'Pour indiquer qu\'un lieu est de l\'autre côté de la rue, on dit :',
+    options:['à gauche de','en face de','derrière','au bout de'], correct:1,
+    fb_ok:'Excellent ! "En face de" = de l\'autre côté.',
+    fb_err:'Non. "En face de" est l\'expression correcte.' },
+
+  { id:42, type:'fill', topic:'Prépositions de lieu',
+    q:'"Tournez à ___ au carrefour." (left)',
+    correct:'gauche',
+    fb_ok:'Parfait ! "Tournez à gauche" est une direction courante.',
+    fb_err:'La bonne réponse est : gauche.' },
+
+  { id:43, type:'mcq', topic:'Prépositions de lieu',
+    q:'"Allez ___ jusqu\'au bout de la rue." (straight ahead)',
+    options:['à droite','à gauche','tout droit','derrière'], correct:2,
+    fb_ok:'Bien ! "Tout droit" signifie continuer sans tourner.',
+    fb_err:'Non. "Tout droit" est l\'expression pour aller en ligne droite.' },
+
+  { id:44, type:'tf', topic:'Prépositions de lieu',
+    q:'"Derrière" et "devant" sont des prépositions de lieu opposées. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:0,
+    fb_ok:'Correct ! Elles expriment des positions opposées.',
+    fb_err:'Si ! "Derrière" et "devant" sont bien opposés.' },
+
+  { id:45, type:'fill', topic:'Prépositions de lieu',
+    q:'"La boulangerie est ___ du musée." (near / close) – à proximité',
+    correct:'près',
+    fb_ok:'Parfait ! "Près du musée" indique la proximité.',
+    fb_err:'La réponse attendue est : près.' },
+
+  { id:46, type:'mcq', topic:'Prépositions de lieu',
+    q:'On cherche la gare. On dit : "La gare est ___ la place centrale."',
+    options:['dans','sur','près de','à travers'], correct:2,
+    fb_ok:'Bravo ! "Près de" est la préposition de proximité.',
+    fb_err:'Non. "Près de" exprime la proximité géographique.' },
+
+  { id:47, type:'fill', topic:'Prépositions de lieu',
+    q:'"Prenez la ___ rue à droite." (2e)',
+    correct:'deuxième',
+    fb_ok:'Excellent ! "La deuxième rue à droite".',
+    fb_err:'La bonne réponse est : deuxième.' },
+
+  { id:48, type:'mcq', topic:'Prépositions de lieu',
+    q:'Pour indiquer un étage dans un bâtiment, on utilise :',
+    options:['devant','au premier étage','à droite','au fond'], correct:1,
+    fb_ok:'Parfait ! "Au premier étage" indique l\'étage.',
+    fb_err:'Non. "Au premier étage" est l\'expression correcte.' },
+
+  { id:49, type:'tf', topic:'Prépositions de lieu',
+    q:'"Au bout de la rue" signifie au début de la rue. <em>Vrai ou Faux ?</em>',
+    options:['Vrai','Faux'], correct:1,
+    fb_ok:'Correct ! "Au bout" signifie à la fin, pas au début.',
+    fb_err:'Non. "Au bout de la rue" signifie à la fin, à l\'extrémité.' },
+
+  { id:50, type:'mcq', topic:'Lexique de la ville',
+    q:'Quel lieu de la ville sert à envoyer des lettres et des colis ?',
+    options:['la banque','la poste','la mairie','le marché'], correct:1,
+    fb_ok:'Exactement ! La poste (La Poste) gère l\'envoi de courrier.',
+    fb_err:'Non. C\'est la poste qui gère l\'envoi de lettres et colis.' },
+];
+
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+const state = {
+  answers: {},    // id → {correct:bool, topic:str}
+  get correct() { return Object.values(this.answers).filter(a=>a.correct).length; },
+  get total()   { return Object.keys(this.answers).length; },
+};
+
+// ─────────────────────────────────────────────────────────────
+// BUILD EXERCISES
+// ─────────────────────────────────────────────────────────────
+function buildExercises(list, containerId) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  list.forEach(ex => {
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.id = `card-${ex.id}`;
+    card.innerHTML = `<div class="ex-num">Exercice ${ex.id} · ${ex.topic}</div>
+      <div class="ex-question">${ex.q}</div>
+      <div id="body-${ex.id}"></div>
+      <div class="feedback" id="fb-${ex.id}"></div>`;
+    container.appendChild(card);
+    buildBody(ex);
+  });
+}
+
+function buildBody(ex) {
+  const wrap = document.getElementById(`body-${ex.id}`);
+  if (ex.type === 'mcq' || ex.type === 'tf') {
+    const opts = document.createElement('div');
+    opts.className = 'options';
+    ex.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.onclick = () => checkOption(ex, i, btn, opts);
+      opts.appendChild(btn);
+    });
+    wrap.appendChild(opts);
+  } else if (ex.type === 'fill') {
+    const row = document.createElement('div');
+    row.className = 'fill-row';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'fill-input';
+    inp.id = `inp-${ex.id}`;
+    inp.placeholder = 'Votre réponse…';
+    inp.addEventListener('keydown', e => { if(e.key==='Enter') checkFill(ex, inp, btn); });
+    const btn = document.createElement('button');
+    btn.className = 'check-btn';
+    btn.textContent = 'Vérifier';
+    btn.onclick = () => checkFill(ex, inp, btn);
+    row.appendChild(inp); row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// CHECK LOGIC
+// ─────────────────────────────────────────────────────────────
+function checkOption(ex, chosen, clickedBtn, opts) {
+  if (state.answers[ex.id]) return; // already answered
+  const isOk = chosen === ex.correct;
+  // disable all
+  Array.from(opts.children).forEach((b, i) => {
+    b.disabled = true;
+    if (i === ex.correct) b.classList.add('reveal-correct');
+  });
+  clickedBtn.classList.add(isOk ? 'selected-correct' : 'selected-wrong');
+  recordAnswer(ex, isOk);
+  showFeedback(ex, isOk);
+}
+
+function checkFill(ex, inp, btn) {
+  if (state.answers[ex.id]) return;
+  const val = inp.value.trim().toLowerCase();
+  const expected = ex.correct.toLowerCase();
+  // Accept close match (ignore accents for tolerance)
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const isOk = normalize(val) === normalize(expected);
+  inp.disabled = true; btn.disabled = true;
+  inp.classList.add(isOk ? 'correct-input' : 'wrong-input');
+  if (!isOk) inp.value += ` → ${ex.correct}`;
+  recordAnswer(ex, isOk);
+  showFeedback(ex, isOk);
+}
+
+function recordAnswer(ex, isOk) {
+  state.answers[ex.id] = { correct: isOk, topic: ex.topic, theme: ex.id <= 30 ? 't1' : 't2' };
+  const card = document.getElementById(`card-${ex.id}`);
+  card.classList.add('answered', isOk ? 'correct-card' : 'wrong-card');
+  updateScoreboard();
+  updateProgress();
+}
+
+function showFeedback(ex, isOk) {
+  const fb = document.getElementById(`fb-${ex.id}`);
+  fb.textContent = isOk ? `✅ ${ex.fb_ok}` : `❌ ${ex.fb_err}`;
+  fb.className = `feedback show ${isOk ? 'fb-correct' : 'fb-wrong'}`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// UI UPDATES
+// ─────────────────────────────────────────────────────────────
+function updateScoreboard() {
+  const c = state.correct, t = state.total;
+  document.getElementById('sc-total').textContent = `${c} / 50`;
+  document.getElementById('sc-correct').textContent = c;
+  document.getElementById('sc-wrong').textContent = t - c;
+  document.getElementById('sc-pct').textContent = t ? `${Math.round(c/t*100)}%` : '—';
+}
+
+function updateProgress() {
+  const t1Done = Object.values(state.answers).filter(a=>a.theme==='t1').length;
+  const t2Done = Object.values(state.answers).filter(a=>a.theme==='t2').length;
+  document.getElementById('prog-t1').style.width = (t1Done/30*100)+'%';
+  document.getElementById('prog-label-t1').textContent = `${t1Done} / 30 répondus`;
+  document.getElementById('prog-t2').style.width = (t2Done/20*100)+'%';
+  document.getElementById('prog-label-t2').textContent = `${t2Done} / 20 répondus`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.section-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESULTS
+// ─────────────────────────────────────────────────────────────
+function showResults() {
+  const c = state.correct, total = 50;
+  const pct = Math.round(c / total * 100);
+
+  // Score color
+  let color = pct >= 80 ? '#3dd68c' : pct >= 60 ? '#e8b44e' : '#f05365';
+  document.getElementById('res-score').textContent = `${pct}%`;
+  document.getElementById('res-score').style.color = color;
+
+  let msg = pct >= 80 ? '🎉 Très bien ! Tu maîtrises bien ces thèmes.' :
+            pct >= 60 ? '👍 Bien ! Quelques révisions s\'imposent.' :
+            '📚 Continue à t\'entraîner, tu progresses !';
+  document.getElementById('res-label').textContent = `${c} / ${total} correctes — ${msg}`;
+
+  // Topics analysis
+  const topicStats = {};
+  Object.values(state.answers).forEach(a => {
+    if (!topicStats[a.topic]) topicStats[a.topic] = {ok:0, total:0};
+    topicStats[a.topic].total++;
+    if (a.correct) topicStats[a.topic].ok++;
+  });
+
+  let good = [], improve = [];
+  for (let [t, s] of Object.entries(topicStats)) {
+    if (s.ok / s.total >= 0.7) good.push(t);
+    else improve.push(t);
+  }
+
+  const goodDiv = document.getElementById('res-good');
+  const impDiv  = document.getElementById('res-improve');
+  goodDiv.innerHTML = good.length ? good.map(t=>`<span class="area-tag tag-good">${t}</span>`).join('') : '<span style="color:var(--muted);font-size:.82rem">Réponds à plus d\'exercices</span>';
+  impDiv.innerHTML  = improve.length ? improve.map(t=>`<span class="area-tag tag-improve">${t}</span>`).join('') : '<span style="color:var(--muted);font-size:.82rem">Rien à améliorer !</span>';
+
+  document.getElementById('results-panel').classList.add('show');
+  document.getElementById('results-panel').scrollIntoView({behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESTART
+// ─────────────────────────────────────────────────────────────
+function restartAll() {
+  state.answers = {};
+  buildExercises(theme1, 'ex-container-t1');
+  buildExercises(theme2, 'ex-container-t2');
+  updateScoreboard();
+  updateProgress();
+  document.getElementById('results-panel').classList.remove('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+buildExercises(theme1, 'ex-container-t1');
+buildExercises(theme2, 'ex-container-t2');
+</script>
+</body>
+</html>
